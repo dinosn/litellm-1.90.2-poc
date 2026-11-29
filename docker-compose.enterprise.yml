@@ -1,0 +1,6 @@
+services:
+  proxy:
+    environment:
+      LITELLM_LICENSE: "${LITELLM_LICENSE}"
+    volumes:
+      - ./config/config-jwt.yaml:/app/lab-config.yaml:ro

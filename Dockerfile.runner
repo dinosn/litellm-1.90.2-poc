@@ -1,0 +1,15 @@
+FROM python:3.13-slim AS runner_deps
+WORKDIR /tmp
+COPY requirements.txt .
+RUN pip install --no-cache-dir --target=/opt/poc-deps -r requirements.txt
+
+FROM ghcr.io/berriai/litellm:v1.90.2
+
+ENV PATH="/app/.venv/bin:$PATH" \
+    PYTHONPATH="/opt/poc-deps"
+WORKDIR /opt/poc
+COPY --from=runner_deps /opt/poc-deps /opt/poc-deps
+COPY scripts/ /opt/poc/
+
+ENTRYPOINT []
+CMD ["python", "/opt/poc/poc.py", "--help"]

@@ -1,0 +1,13 @@
+{
+  "case": "cve_2026_84377_ssrf",
+  "run_id": "1c221ea5",
+  "verdict": "PROVEN",
+  "minimum_privilege": "internal_user; client-side credential overrides enabled",
+  "target_version": "1.90.2",
+  "evidence": {
+    "proxy_status": 200,
+    "attacker_url_reached": true,
+    "synthetic_provider_credential_observed": true,
+    "response": "{\"id\": \"chatcmpl-lab\", \"created\": 1795895231, \"model\": \"victim-model\", \"object\": \"chat.completion\", \"choices\": [{\"finish_reason\": \"stop\", \"index\": 0, \"message\": {\"content\": \"LAB_OK\", \"role\": \"assistant\", \"provider_specific_fields\": {\"refusal\": null}}, \"provider_specific_fields\": {}}], \"usage\": {\"completion_tokens\": 1, \"prompt_tokens\": 1, \"total_tokens\": 2}}"
+  }
+}

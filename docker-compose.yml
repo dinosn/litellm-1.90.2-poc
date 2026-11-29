@@ -1,0 +1,133 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: litellm
+      POSTGRES_PASSWORD: litellm-lab-password
+      POSTGRES_DB: litellm
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U litellm -d litellm"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    mem_limit: 1g
+    networks: [lab]
+
+  fixture-init:
+    build:
+      context: .
+      dockerfile: Dockerfile.runner
+    command: ["python", "/opt/poc/generate_fixtures.py", "/fixtures"]
+    volumes:
+      - ./.runtime:/fixtures
+    mem_limit: 128m
+    networks: [lab]
+
+  collector:
+    build:
+      context: .
+      dockerfile: Dockerfile.runner
+    command: ["python", "/opt/poc/collector.py"]
+    depends_on:
+      fixture-init:
+        condition: service_completed_successfully
+    volumes:
+      - ./.runtime/tls:/opt/poc/tls:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz')"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+    mem_limit: 256m
+    networks:
+      lab:
+        ipv4_address: 172.31.250.10
+
+  idp:
+    build:
+      context: .
+      dockerfile: Dockerfile.runner
+    command: ["python", "/opt/poc/idp.py"]
+    depends_on:
+      fixture-init:
+        condition: service_completed_successfully
+    volumes:
+      - ./.runtime/idp:/opt/poc/idp:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz')"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+    mem_limit: 256m
+    networks: [lab]
+
+  proxy:
+    image: ghcr.io/berriai/litellm:v1.90.2
+    command: ["--config", "/app/lab-config.yaml", "--port", "4000", "--host", "0.0.0.0"]
+    depends_on:
+      fixture-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      collector:
+        condition: service_healthy
+      idp:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:14010:4000"
+    volumes:
+      - ./config/config.yaml:/app/lab-config.yaml:ro
+      - ./.runtime/tls/lab-ca.pem:/opt/poc/tls/lab-ca.pem:ro
+    environment:
+      DATABASE_URL: postgresql://litellm:litellm-lab-password@postgres:5432/litellm
+      STORE_MODEL_IN_DB: "True"
+      LITELLM_MASTER_KEY: sk-lab-master-7f3a9c51-ONLY-SYNTHETIC
+      LITELLM_SALT_KEY: lab-salt-key-65b0dd8d-ONLY-SYNTHETIC
+      PROVIDER_API_KEY: sk-lab-provider-19e2a844-ONLY-SYNTHETIC
+      EXPERIMENTAL_UI_LOGIN: "${EXPERIMENTAL_UI_LOGIN:-true}"
+      LITELLM_ENABLE_MCP_STDIO: "true"
+      GOOGLE_EXTERNAL_ACCOUNT_ALLOW_EXECUTABLES: "1"
+      JWT_PUBLIC_KEY_URL: http://idp:8080/.well-known/jwks.json
+      JWT_AUDIENCE: litellm-proxy
+      JWT_ISSUER: http://idp:8080
+      AZURE_AUTHORITY_HOST: https://collector
+      REQUESTS_CA_BUNDLE: /opt/poc/tls/lab-ca.pem
+      SSL_CERT_FILE: /opt/poc/tls/lab-ca.pem
+      GCS_BUCKET_NAME: lab-bucket
+      PYTHONUNBUFFERED: "1"
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+    mem_limit: 4g
+    extra_hosts:
+      - "login.microsoftonline.com:172.31.250.10"
+    networks: [lab]
+
+  poc:
+    build:
+      context: .
+      dockerfile: Dockerfile.runner
+    command: ["python", "/opt/poc/poc.py", "--help"]
+    environment:
+      TARGET: http://proxy:4000
+      COLLECTOR: http://collector:8080
+      MASTER_KEY: sk-lab-master-7f3a9c51-ONLY-SYNTHETIC
+      PROVIDER_API_KEY: sk-lab-provider-19e2a844-ONLY-SYNTHETIC
+      ENTERPRISE_LICENSED: "${ENTERPRISE_LICENSED:-false}"
+      JWT_PUBLIC_KEY_URL: http://idp:8080/.well-known/jwks.json
+      JWT_AUDIENCE: litellm-proxy
+      JWT_ISSUER: http://idp:8080
+      SSL_CERT_FILE: /opt/poc/tls/lab-ca.pem
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+      EVIDENCE_DIR: /evidence
+    volumes:
+      - ./evidence:/evidence
+      - ./.runtime/idp/private_key.pem:/opt/poc/idp/private_key.pem:ro
+      - ./.runtime/tls:/opt/poc/tls:ro
+    mem_limit: 512m
+    networks: [lab]
+
+networks:
+  lab:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.31.250.0/24

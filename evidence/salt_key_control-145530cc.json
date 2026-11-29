@@ -1,0 +1,12 @@
+{
+  "case": "salt_key_config_off_control",
+  "run_id": "145530cc",
+  "verdict": "CONTROL_PASS",
+  "minimum_privilege": "internal_user",
+  "target_version": "1.90.2",
+  "evidence": {
+    "honest_status": 403,
+    "replay_status": 401,
+    "expected_replay_status": 401
+  }
+}

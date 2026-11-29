@@ -1,0 +1,25 @@
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
+  allow_client_side_credentials: true
+
+router_settings:
+  routing_strategy: simple-shuffle
+
+litellm_settings:
+  store_prompts_in_spend_logs: true
+
+model_list:
+  - model_name: victim-model
+    litellm_params:
+      model: openai/gpt-4
+      api_key: os.environ/PROVIDER_API_KEY
+      api_base: http://collector:8080/legit/v1
+  - model_name: azure-poc
+    litellm_params:
+      model: azure/gpt-4
+      api_base: http://collector:8080/azure-openai
+      api_version: "2024-02-01"
+      tenant_id: 11111111-1111-1111-1111-111111111111
+      client_id: 22222222-2222-2222-2222-222222222222
+      client_secret: lab-azure-client-secret-ONLY-SYNTHETIC

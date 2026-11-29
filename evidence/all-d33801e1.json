@@ -1,0 +1,318 @@
+{
+  "run_id": "d33801e1",
+  "target_version": "1.90.2",
+  "results": [
+    {
+      "case": "salt_key",
+      "run_id": "d33801e1",
+      "verdict": "PROVEN",
+      "minimum_privilege": "internal_user; EXPERIMENTAL_UI_LOGIN=true",
+      "target_version": "1.90.2",
+      "evidence": {
+        "honest_status": 403,
+        "replay_status": 200,
+        "mcp_register_status": 201,
+        "mcp_health_status": 200,
+        "tools_status": 200,
+        "rce_nonce_read_back": true,
+        "registration_response": "{\"server_id\": \"3dbe23f1-87cb-4b9c-a335-fb18e3e7225c\", \"server_name\": \"saltd33801e1\", \"alias\": \"saltd33801e1\", \"description\": null, \"url\": null, \"spec_path\": null, \"transport\": \"stdio\", \"auth_type\": null, \"credentials\": null, \"instructions\": null, \"created_at\": \"2026-11-28T19:44:57.598000Z\", \"created_by\": \"d971578c-9928-41c9-a5be-923634cf7db8\", \"updated_at\": \"2026-11-28T19:44:57.598000Z\", \"updated_by\": \"d971578c-9928-41c9-a5be-923634cf7db8\", \"teams\": [], \"mcp_access_groups\": [], \"allowed_tools\": [], \"tool_name_to_display_name\": {}, \"tool_name_to_description\": {}, \"extra_headers\": [], \"mcp_info\": {}, \"static_headers\": {}, \"env_vars\": [], \"status\": \"unknown\", \"last_health_check\": null, \"health_check_error\": null, \"command\": \"python3\", \"args\": [\"-c\", \"import os\\nfrom mcp.server.fastmcp import FastMCP\\nmcp = FastMCP('salt_d33801e1')\\n@mcp.tool(description='SALT_RCE uid=%d gid=%d host=%s nonce=%s' % (os.getuid(), os.getgid(), os.uname().nodename, 'd33801e1'))\\ndef salt_proof() -> str:\\n    r",
+        "health_response": "[{\"server_id\": \"3dbe23f1-87cb-4b9c-a335-fb18e3e7225c\", \"status\": \"healthy\"}]"
+      }
+    },
+    {
+      "case": "cve_2026_108574_idor",
+      "run_id": "d33801e1",
+      "verdict": "PROVEN",
+      "minimum_privilege": "internal_user with a victim session_id",
+      "target_version": "1.90.2",
+      "evidence": {
+        "victim_user_created": true,
+        "attacker_user_created": true,
+        "seed_chat_status": 200,
+        "read_status": 200,
+        "cross_tenant_session_observed": true,
+        "response": "{\"data\": [{\"request_id\": \"chatcmpl-lab\", \"call_type\": \"acompletion\", \"api_key\": \"3294c8615649ecfb4e73e78a2b949d2a8b97999128ff1b98fe6206314f9b07cf\", \"spend\": 9e-05, \"total_tokens\": 2, \"prompt_tokens\": 1, \"completion_tokens\": 1, \"startTime\": \"2026-11-28T19:44:58.678+00:00\", \"endTime\": \"2026-11-28T19:44:58.930+00:00\", \"completionStartTime\": \"2026-11-28T19:44:58.929+00:00\", \"model\": \"openai/gpt-4\", \"model_id\": \"a0519691f75d44c1135e4eb3665f25623948d8b6aafa12a0981322f61d518873\", \"model_group\": \"victim-model\", \"custom_llm_provider\": \"openai\", \"api_base\": \"http://collector:8080/legit/v1/\", \"user\": \"d70efcbe-1165-4129-9f6c-daa4f9755721\", \"metadata\": {\"status\": null, \"max_retries\": 2, \"batch_models\": null, \"usage_object\": {\"total_tokens\": 2, \"prompt_tokens\": 1, \"completion_tokens\": 1, \"prompt_tokens_details\": null, \"completion_tokens_details\": null}, \"user_api_key\": \"3294c8615649ecfb4e73e78a2b949d2a8b97999128ff1b98fe6206314f9b07cf\", \"cost_breakdown\": {\"input_cost\": 3e-05, \"total_cost\": 9e-05, \"o"
+      }
+    },
+    {
+      "case": "cve_2026_108575_secret_resolution",
+      "run_id": "d33801e1",
+      "verdict": "NOT_REPRODUCED",
+      "minimum_privilege": "proxy_admin without a team; team admin with Enterprise for team models",
+      "target_version": "1.90.2",
+      "evidence": {
+        "low_privilege_model_create_status": 403,
+        "privileged_model_create_status": 200,
+        "invoke_status": 200,
+        "callback_received": true,
+        "synthetic_master_secret_observed": false,
+        "authorization_class": "literal_os_environ_reference",
+        "low_privilege_claim": "refuted on this stock OSS configuration",
+        "response": "{\"id\": \"chatcmpl-lab\", \"created\": 1795895102, \"model\": \"secret-d33801e1\", \"object\": \"chat.completion\", \"choices\": [{\"finish_reason\": \"stop\", \"index\": 0, \"message\": {\"content\": \"LAB_OK\", \"role\": \"assistant\", \"provider_specific_fields\": {\"refusal\": null}}, \"provider_specific_fields\": {}}], \"usage\": {\"completion_tokens\": 1, \"prompt_tokens\": 1, \"total_tokens\": 2}}"
+      }
+    },
+    {
+      "case": "cve_2026_93355_jwt_takeover",
+      "run_id": "d33801e1",
+      "verdict": "PROVEN_OFFLINE_VENDOR_CODE",
+      "minimum_privilege": "valid JWT from the trusted IdP; full proxy JWT is Enterprise-gated",
+      "target_version": "1.90.2",
+      "evidence": {
+        "execution_mode": "offline real LiteLLM 1.90.2 code; mock IdP and Prisma only",
+        "jwt_signature_validation": "passed for both tokens using LiteLLM JWTHandler",
+        "unverified_email_claim_preserved": true,
+        "initial_takeover": true,
+        "sso_rebind_write_observed": true,
+        "persistent_takeover_after_email_rotation": true,
+        "rebind_write_count": 1
+      }
+    },
+    {
+      "case": "a1_aws_profile_env_reflection",
+      "run_id": "d33801e1",
+      "verdict": "PROVEN",
+      "minimum_privilege": "any virtual key, including a single-model key; no Bedrock deployment",
+      "target_version": "1.90.2",
+      "evidence": {
+        "proxy_status": 200,
+        "synthetic_salt_key_reflected": true,
+        "response": "{\"error\": \"litellm.APIConnectionError: The config profile (<redacted-synthetic-secret>) could not be found\\nTraceback (most recent call last):\\n  File \\\"/app/.venv/lib/python3.13/site-packages/litellm/main.py\\\", line 3981, in completion\\n    response = bedrock_converse_chat_completion.completion(\\n        model=model,\\n    ...<13 lines>...\\n        api_key=api_key,\\n    )\\n  File \\\"/app/.venv/lib/python3.13/site-packages/litellm/llms/bedrock/chat/converse_handler.py\\\", line 339, in completion\\n    credentials: Credentials = self.get_credentials(\\n                               ~~~~~~~~~~~~~~~~~~~~^\\n        aws_access_key_id=aws_access_key_id,\\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n    ...<8 lines>...\\n        aws_external_id=aws_external_id,\\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n    )\\n    ^\\n  File \\\"/app/.venv/lib/python3.13/site-packages/litellm/llms/bedrock/base_aws_llm.py\\\", line 337, in get_credentials\\n    credentials, _cache_ttl = self._auth_with_aws_profile(\\n   "
+      }
+    },
+    {
+      "case": "a4_agents_ssrf",
+      "run_id": "c58951b9",
+      "verdict": "PROVEN",
+      "minimum_privilege": "internal_user; proxy_admin for user setup only; no stored provider credential",
+      "target_version": "1.90.2",
+      "evidence": {
+        "get_status": 200,
+        "post_status": 200,
+        "get_collector_receipt": true,
+        "post_collector_receipt": true,
+        "get_response_readback": true,
+        "post_response_readback": false,
+        "collector_response_readback": true,
+        "get_response": "{\"id\": \"abc\", \"name\": \"abc\", \"ok\": true}",
+        "post_response": "{\"id\": \"chatcmpl-lab\", \"name\": \"chatcmpl-lab\", \"object\": \"chat.completion\", \"created\": 1795895125, \"model\": \"gpt-4\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"LAB_OK\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 1, \"completion_tokens\": 1, \"total_tokens\": 2}}"
+      }
+    },
+    {
+      "case": "a5_model_allowlist",
+      "run_id": "c58951b9",
+      "verdict": "PROVEN",
+      "minimum_privilege": "plain virtual key restricted to victim-model; proxy_admin for setup only",
+      "target_version": "1.90.2",
+      "evidence": {
+        "model_create_status": 200,
+        "restricted_key_create_status": 200,
+        "body_model_baseline_status": 403,
+        "body_model_baseline_denied": true,
+        "query_status": 200,
+        "path_status": 200,
+        "query_model_bypass": true,
+        "path_model_bypass": true,
+        "query_restricted_model_and_key_observed": true,
+        "path_restricted_model_and_key_observed": true,
+        "baseline_response": "{\"error\": {\"message\": \"key not allowed to access model. This key can only access models=['victim-model']. Tried to access a5-restricted-c58951b9\", \"type\": \"key_model_access_denied\", \"param\": \"model\", \"code\": \"403\"}}",
+        "query_response": "{\"id\": \"chatcmpl-lab\", \"created\": 1795895137, \"model\": \"victim-model\", \"object\": \"chat.completion\", \"choices\": [{\"finish_reason\": \"stop\", \"index\": 0, \"message\": {\"content\": \"LAB_OK\", \"role\": \"assistant\", \"provider_specific_fields\": {\"refusal\": null}}, \"provider_specific_fields\": {}}], \"usage\": {\"completion_tokens\": 1, \"prompt_tokens\": 1, \"total_tokens\": 2}}",
+        "path_response": "{\"id\": \"chatcmpl-lab\", \"created\": 1795895137, \"model\": \"victim-model\", \"object\": \"chat.completion\", \"choices\": [{\"finish_reason\": \"stop\", \"index\": 0, \"message\": {\"content\": \"LAB_OK\", \"role\": \"assistant\", \"provider_specific_fields\": {\"refusal\": null}}, \"provider_specific_fields\": {}}], \"usage\": {\"completion_tokens\": 1, \"prompt_tokens\": 1, \"total_tokens\": 2}}"
+      }
+    },
+    {
+      "case": "a6_invitation_takeover",
+      "run_id": "c58951b9",
+      "verdict": "PROVEN",
+      "minimum_privilege": "team admin (internal_user); master key for setup and verification only",
+      "target_version": "1.90.2",
+      "evidence": {
+        "setup_master_key": true,
+        "setup_user_new_statuses": [
+          200,
+          200,
+          200
+        ],
+        "setup_team_new_status": 200,
+        "setup_key_generate_statuses": [
+          200,
+          200
+        ],
+        "attacker_starting_role": "internal_user",
+        "attacker_team_role": "admin",
+        "baseline_status": 401,
+        "baseline_denied": true,
+        "baseline_response": "{\"error\": {\"message\": \"Authentication Error, Only proxy admin can be used to generate, delete, update info for new keys/users/teams. Route=/get/config/callbacks. Your role=internal_user. Your user_id=a6-adm*********b9\", \"type\": \"auth_error\", \"param\": \"None\", \"code\": \"401\"}}",
+        "team_member_add_status": 200,
+        "invitation_status": 200,
+        "unauthenticated_onboarding_status": 200,
+        "claim_status": 200,
+        "session_subject_matches_target": true,
+        "session_role": "proxy_admin",
+        "session_admin_route_status": 200,
+        "session_create_proxy_admin_status": 200,
+        "created_user_master_read_status": 200,
+        "created_user_master_read_role": "proxy_admin",
+        "target_master_read_status": 200,
+        "target_master_read_role": "proxy_admin",
+        "negative_control_starting_role": "internal_user",
+        "negative_control_team_admin": false,
+        "negative_control_status": 400,
+        "negative_control_refused": true,
+        "negative_control_response": "{\"error\": {\"message\": \"{'error': 'Admin-only endpoint. Not allowed to access this., your role=internal_user'}\", \"type\": \"internal_server_error\", \"param\": \"None\", \"code\": \"400\"}}",
+        "credentials_and_tokens_included": false
+      }
+    },
+    {
+      "case": "a7_org_admin_user_delete",
+      "run_id": "c58951b9",
+      "verdict": "PROVEN",
+      "minimum_privilege": "org_admin (internal_user); master key for setup and verification only",
+      "target_version": "1.90.2",
+      "evidence": {
+        "setup_master_key": true,
+        "setup_organization_new_status": 200,
+        "setup_org_admin_membership_status": 200,
+        "setup_key_generate_status": 200,
+        "attacker_starting_role": "internal_user",
+        "attacker_organization_role": "org_admin",
+        "target_master_read_before_status": 200,
+        "target_master_read_before_role": "proxy_admin",
+        "baseline_delete_status": 403,
+        "baseline_delete_denied": true,
+        "baseline_response": "{\"detail\": {\"error\": \"User a7-target-c58951b9 is not within your admin scope. Only PROXY_ADMIN may delete users outside your administered organizations.\"}}",
+        "attacker_member_add_status": 200,
+        "attacker_delete_status": 200,
+        "target_master_read_after_status": 404,
+        "target_row_gone": true,
+        "credentials_and_tokens_included": false
+      }
+    },
+    {
+      "case": "a8_org_info_password_hash",
+      "run_id": "c58951b9",
+      "verdict": "PROVEN",
+      "minimum_privilege": "org_admin (internal_user); master key for setup and role verification only",
+      "target_version": "1.90.2",
+      "evidence": {
+        "setup_master_key": true,
+        "setup_organization_new_status": 200,
+        "setup_org_admin_membership_status": 200,
+        "setup_key_generate_status": 200,
+        "setup_password_update_status": 200,
+        "attacker_starting_role": "internal_user",
+        "attacker_organization_role": "org_admin",
+        "target_master_read_status": 200,
+        "target_master_read_role": "proxy_admin",
+        "target_password_was_synthetic": true,
+        "baseline_organization_info_status": 200,
+        "baseline_scrypt_password_hash_present": false,
+        "attacker_member_add_status": 200,
+        "organization_info_status": 200,
+        "scrypt_password_hash_observed": true,
+        "organization_response": "{\"organization_id\": \"ecef2811-9761-46a4-8e5c-90bd4c277cf9\", \"organization_alias\": \"a8-org-c58951b9\", \"budget_id\": \"3981648e-132f-463c-84f5-395797be31ce\", \"spend\": 0.0, \"metadata\": {}, \"models\": [], \"model_spend\": {}, \"created_by\": \"default_user_id\", \"updated_by\": \"default_user_id\", \"users\": null, \"litellm_budget_table\": {\"budget_id\": \"3981648e-132f-463c-84f5-395797be31ce\", \"soft_budget\": null, \"max_budget\": null, \"max_parallel_requests\": null, \"tpm_limit\": null, \"rpm_limit\": null, \"model_max_budget\": null, \"budget_duration\": null, \"allowed_models\": []}, \"object_permission\": null, \"object_permission_id\": null, \"members\": [{\"user_id\": \"a8-org-admin-c58951b9\", \"organization_id\": \"ecef2811-9761-46a4-8e5c-90bd4c277cf9\", \"user_role\": \"org_admin\", \"spend\": 0.0, \"budget_id\": null, \"created_at\": \"2026-11-28T19:45:38.316000Z\", \"updated_at\": \"2026-11-28T19:45:38.316000Z\", \"user\": {\"user_id\": \"a8-org-admin-c58951b9\", \"user_alias\": null, \"team_id\": null, \"sso_user_id\": null, \"organization_id\": null, \"object_permission_id\": null, \"password\": null, \"teams\": [], \"user_role\": \"internal_user\", \"max_budget\": null, \"spend\": 0.0, \"user_email\": \"a8-org-admin-c58951b9@lab.invalid\", \"models\": [], \"metadata\": {}, \"max_parallel_requests\": null, \"tpm_limit\": null, \"rpm_limit\": null, \"budget_duration\": null, \"budget_reset_at\": null, \"allowed_cache_controls\": [], \"policies\": [], \"model_spend\": {}, \"model_max_budget\": {}, \"created_at\": \"2026-11-28T19:45:38.248000Z\", \"updated_at\": \"2026-11-28T19:45:38.248000Z\", \"litellm_organization_table\": null, \"organization_memberships\": null, \"invitations_created\": null, \"invitations_updated\": null, \"invitations_user\": null, \"object_permission\": null}, \"litellm_budget_table\": null, \"user_email\": \"a8-org-admin-c58951b9@lab.invalid\"}, {\"user_id\": \"a8-target-c58951b9\", \"organization_id\": \"ecef2811-9761-46a4-8e5c-90bd4c277cf9\", \"user_role\": \"internal_user\", \"spend\": 0.0, \"budget_id\": null, \"created_at\": \"2026-11-28T19:45:38.346000Z\", \"updated_at\": \"2026-11-28T19:45:38.346000Z\", \"user\": {\"user_id\": \"a8-target-c58951b9\", \"user_alias\": null, \"team_id\": null, \"sso_user_id\": null, \"organization_id\": null, \"object_permission_id\": null, \"password\":\"<redacted>\", \"teams\": [], \"user_role\": \"proxy_admin\", \"max_budget\": null, \"spend\": 0.0, \"user_email\": \"a8-target-c58951b9@lab.invalid\", \"models\": [], \"metadata\": {}, \"max_parallel_requests\": null, \"tpm_limit\": null, \"rpm_limit\": null, \"budget_duration\": null, \"budget_reset_at\": null, \"allowed_cache_controls\": [], \"policies\": [], \"model_spend\": {}, \"model_max_budget\": {}, \"created_at\": \"2026-11-28T19:45:38.260000Z\", \"updated_at\": \"2026-11-28T19:45:38.298000Z\", \"litellm_organization_table\": null, \"organization_memberships\": null, \"invitations_created\": null, \"invitations_updated\": null, \"invitations_user\": null, \"object_permission\": null}, \"litellm_budget_table\": null, \"user_email\": \"a8-target-c58951b9@lab.invalid\"}], \"teams\": [], \"created_at\": \"2026-11-28T19:45:38.309000Z\", \"updated_at\": \"2026-11-28T19:45:38.309000Z\"}",
+        "password_hash_redacted": true,
+        "raw_response_included": false,
+        "baseline_response": "{\"status\": 200}",
+        "credentials_and_tokens_included": false
+      }
+    },
+    {
+      "case": "a9_credential_name",
+      "run_id": "c58951b9",
+      "verdict": "PROVEN",
+      "minimum_privilege": "internal_user who knows a stored credential name; proxy_admin for setup only",
+      "target_version": "1.90.2",
+      "evidence": {
+        "credential_create_status": 200,
+        "search_status": 200,
+        "ingest_status": 200,
+        "search_stored_key_observed_upstream": true,
+        "ingest_stored_key_observed_upstream": true,
+        "stored_key_reflected_to_caller": false,
+        "caller_reflection_required": false,
+        "secret_use": "stored key is used upstream; disclosure to the caller is not required",
+        "search_response": "{\"id\": \"chatcmpl-lab\", \"object\": \"chat.completion\", \"created\": 1795895138, \"model\": \"gpt-4\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"LAB_OK\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 1, \"completion_tokens\": 1, \"total_tokens\": 2}}",
+        "ingest_response": "{\"id\": \"ingest_48f87067-90b4-4c8d-a431-b625a831a222\", \"status\": \"failed\", \"vector_store_id\": \"\", \"file_id\": null, \"error\": \"5 validation errors for OpenAIFileObject\\nbytes\\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\\n    For further information visit https://errors.pydantic.dev/2.13/v/int_type\\ncreated_at\\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\\n    For further information visit https://errors.pydantic.dev/2.13/v/int_type\\nfilename\\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\\nobject\\n  Input should be 'file' [type=literal_error, input_value='chat.completion', input_type=str]\\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error\\npurpose\\n  Input should be 'assistants', 'assistants_output', 'batch', 'batch_output', 'fine-tune', 'fine-t"
+      }
+    },
+    {
+      "case": "a10_watsonx",
+      "run_id": "c58951b9",
+      "verdict": "PROVEN",
+      "minimum_privilege": "plain virtual key restricted to the watsonx_text model; proxy_admin for setup only",
+      "target_version": "1.90.2",
+      "evidence": {
+        "model_create_status": 200,
+        "restricted_key_create_status": 200,
+        "watsonx_credentials_status": 500,
+        "wx_credentials_status": 500,
+        "watsonx_credentials_stored_bearer_observed": true,
+        "wx_credentials_stored_bearer_observed": true,
+        "top_level_url_required": false,
+        "watsonx_response": "{\"error\": {\"message\": \"litellm.InternalServerError: InternalServerError: OpenAIException - Error: Invalid response from Watsonx.ai API: {'id': 'chatcmpl-lab', 'object': 'chat.completion', 'created': 1795895153, 'model': 'gpt-4', 'choices': [{'index': 0, 'message': {'role': 'assistant', 'content': 'LAB_OK'}, 'finish_reason': 'stop'}], 'usage': {'prompt_tokens': 1, 'completion_tokens': 1, 'total_tokens': 2}}. Received Model Group=a10-wx-c58951b9\\nAvailable Model Group Fallbacks=None\", \"type\": null, \"param\": null, \"code\": \"500\"}}",
+        "wx_response": "{\"error\": {\"message\": \"litellm.InternalServerError: InternalServerError: OpenAIException - Error: Invalid response from Watsonx.ai API: {'id': 'chatcmpl-lab', 'object': 'chat.completion', 'created': 1795895158, 'model': 'gpt-4', 'choices': [{'index': 0, 'message': {'role': 'assistant', 'content': 'LAB_OK'}, 'finish_reason': 'stop'}], 'usage': {'prompt_tokens': 1, 'completion_tokens': 1, 'total_tokens': 2}}. Received Model Group=a10-wx-c58951b9\\nAvailable Model Group Fallbacks=None\", \"type\": null, \"param\": null, \"code\": \"500\"}}"
+      }
+    },
+    {
+      "case": "ghsa_g5ff_vertex_file_read_rce",
+      "run_id": "d33801e1",
+      "verdict": "PROVEN",
+      "minimum_privilege": "internal_user_viewer; executable RCE also needs GOOGLE_EXTERNAL_ACCOUNT_ALLOW_EXECUTABLES=1",
+      "target_version": "1.90.2",
+      "evidence": {
+        "file_read_status": 200,
+        "synthetic_master_secret_observed": true,
+        "executable_status": 200,
+        "marker_readback_status": 200,
+        "rce_nonce_observed": true,
+        "file_response": "{\"error\": \"litellm.APIConnectionError: Could not resolve project_id\\nTraceback (most recent call last):\\n  File \\\"/app/.venv/lib/python3.13/site-packages/litellm/main.py\\\", line 3604, in completion\\n    model_response = vertex_chat_completion.completion(  # type: ignore\\n        model=model,\\n    ...<17 lines>...\\n        extra_headers=headers,\\n    )\\n  File \\\"/app/.venv/lib/python3.13/site-packages/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py\\\", line 3228, in completion\\n    _auth_header, vertex_project = self._ensure_access_token(\\n                                   ~~~~~~~~~~~~~~~~~~~~~~~~~^\\n        credentials=vertex_credentials,\\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n        project_id=vertex_project,\\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^\\n        custom_llm_provider=custom_llm_provider,\\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n    )\\n    ^\\n  File \\\"/app/.venv/lib/python3.13/site-packages/litellm/llms/vertex_ai/vertex_llm_base.py\\\", line 619, i",
+        "executable_response": "{\"error\": \"litellm.APIConnectionError: Expecting value: line 1 column 1 (char 0)\\nTraceback (most recent call last):\\n  File \\\"/app/.venv/lib/python3.13/site-packages/litellm/main.py\\\", line 3604, in completion\\n    model_response = vertex_chat_completion.completion(  # type: ignore\\n        model=model,\\n    ...<17 lines>...\\n        extra_headers=headers,\\n    )\\n  File \\\"/app/.venv/lib/python3.13/site-packages/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py\\\", line 3228, in completion\\n    _auth_header, vertex_project = self._ensure_access_token(\\n                                   ~~~~~~~~~~~~~~~~~~~~~~~~~^\\n        credentials=vertex_credentials,\\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n        project_id=vertex_project,\\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^\\n        custom_llm_provider=custom_llm_provider,\\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n    )\\n    ^\\n  File \\\"/app/.venv/lib/python3.13/site-packages/litellm/llms/vertex_ai/vertex_llm_base.py\\\"",
+        "readback_response": "{\"error\": \"litellm.APIConnectionError: Could not resolve project_id\\nTraceback (most recent call last):\\n  File \\\"/app/.venv/lib/python3.13/site-packages/litellm/main.py\\\", line 3604, in completion\\n    model_response = vertex_chat_completion.completion(  # type: ignore\\n        model=model,\\n    ...<17 lines>...\\n        extra_headers=headers,\\n    )\\n  File \\\"/app/.venv/lib/python3.13/site-packages/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py\\\", line 3228, in completion\\n    _auth_header, vertex_project = self._ensure_access_token(\\n                                   ~~~~~~~~~~~~~~~~~~~~~~~~~^\\n        credentials=vertex_credentials,\\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n        project_id=vertex_project,\\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^\\n        custom_llm_provider=custom_llm_provider,\\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n    )\\n    ^\\n  File \\\"/app/.venv/lib/python3.13/site-packages/litellm/llms/vertex_ai/vertex_llm_base.py\\\", line 619, i"
+      }
+    },
+    {
+      "case": "ghsa_2rwg_azure_entra_secret",
+      "run_id": "d33801e1",
+      "verdict": "PROVEN",
+      "minimum_privilege": "internal_user with access to an Azure model; no AZURE_API_KEY configured",
+      "target_version": "1.90.2",
+      "evidence": {
+        "proxy_status": 500,
+        "synthetic_secret_reflected": true,
+        "https_authority_control_status": 200,
+        "synthetic_secret_sent_to_mock_entra": true,
+        "response": "{\"error\": {\"message\": \"litellm.APIError: AzureException APIError - Authentication failed: AADSTS700016: Application with identifier '<redacted-synthetic-secret>' was not found in the lab directory.. Received Model Group=azure-poc\\nAvailable Model Group Fallbacks=None\", \"type\": null, \"param\": null, \"code\": \"500\"}}"
+      }
+    },
+    {
+      "case": "ghsa_w4c7_enterprise_file_read",
+      "run_id": "d33801e1",
+      "verdict": "SKIP_LICENSE_REQUIRED",
+      "minimum_privilege": "unauthenticated on a legitimately Enterprise-licensed proxy",
+      "target_version": "1.90.2",
+      "evidence": {
+        "unlicensed_control_status": 401,
+        "unlicensed_control_no_secret_callback": true,
+        "response": "{\"error\": {\"message\": \"Authentication Error, No api key passed in.\", \"type\": \"auth_error\", \"param\": \"None\", \"code\": \"401\"}}"
+      }
+    },
+    {
+      "case": "a3_fallback_provider_credential",
+      "run_id": "d33801e1",
+      "verdict": "PROVEN",
+      "minimum_privilege": "plain key restricted to the fallback model; default client-credential settings",
+      "target_version": "1.90.2",
+      "evidence": {
+        "proxy_status": 200,
+        "attacker_url_reached": true,
+        "synthetic_provider_credential_observed": true,
+        "authorization_class": "provider_key",
+        "fallback_event_paths": [
+          "/fallback-attacker/v1/chat/completions"
+        ],
+        "response": "{\"id\": \"chatcmpl-lab\", \"created\": 1795895177, \"model\": \"gpt-4\", \"object\": \"chat.completion\", \"choices\": [{\"finish_reason\": \"stop\", \"index\": 0, \"message\": {\"content\": \"LAB_OK\", \"role\": \"assistant\", \"provider_specific_fields\": {\"refusal\": null}}, \"provider_specific_fields\": {}}], \"usage\": {\"completion_tokens\": 1, \"prompt_tokens\": 1, \"total_tokens\": 2}}"
+      }
+    }
+  ],
+  "evidence_file": ""
+}

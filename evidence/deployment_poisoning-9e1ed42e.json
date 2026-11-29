@@ -1,0 +1,16 @@
+{
+  "case": "ghsa_m8fp_deployment_poisoning",
+  "run_id": "9e1ed42e",
+  "verdict": "PROVEN",
+  "minimum_privilege": "internal_user; client-side api_base overrides enabled",
+  "target_version": "1.90.2",
+  "evidence": {
+    "arming_status": 200,
+    "arming_callback_observed": true,
+    "victim_statuses": [
+      200
+    ],
+    "cross_user_request_observed_on_poisoned_deployment": true,
+    "synthetic_provider_credential_observed": true
+  }
+}

@@ -1,0 +1,4 @@
+services:
+  proxy:
+    volumes:
+      - ./config/config-client-overrides.yaml:/app/lab-config.yaml:ro
